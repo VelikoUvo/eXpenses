@@ -1,0 +1,4 @@
+/* iPhone: delovi koji za sada rade samo na Androidu */
+html.ios #set-adv .sub:first-of-type { display: none !important; }   /* bekap na Linux server (SFTP) */
+html.ios body { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html.ios input, html.ios textarea, html.ios select { font-size: max(16px, 1em); }   /* bez uvećavanja stranice pri unosu */

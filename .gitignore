@@ -1,0 +1,13 @@
+# U git (i na GitHub) ide SAMO kod potreban za iPhone verziju:
+#   ios/, android/assets/www/ (zajednički interfejs), .github/
+# Sve ostalo (ključevi za potpisivanje, lozinke, bekap, APK/AAB, web server…) ostaje samo na ovom računaru.
+/*
+!/.gitignore
+!/.github/
+!/ios/
+!/android/
+/android/*
+!/android/assets/
+/ios/build/
+/ios/*.xcodeproj/
+/ios/*.ipa

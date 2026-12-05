@@ -1,0 +1,39 @@
+# Pravi iPhone aplikaciju (.ipa, nepotpisanu) na GitHub-ovom Mac-u.
+# Potpisuje je SideStore na telefonu tvojim Apple ID-jem — vidi ios/UPUTSTVO.md.
+name: iPhone (.ipa)
+on:
+  push:
+    paths: ['ios/**', 'android/assets/www/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen
+        run: brew install xcodegen && cd ios && xcodegen generate
+      - name: Build
+        run: |
+          cd ios
+          xcodebuild -project eXpenses.xcodeproj -scheme eXpenses -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -60
+          test -d build/Build/Products/Release-iphoneos/eXpenses.app
+      - name: Pakovanje .ipa
+        run: |
+          cd ios/build/Build/Products/Release-iphoneos
+          mkdir Payload && cp -R eXpenses.app Payload/
+          zip -qry ../../../../eXpenses.ipa Payload
+          ls -la ../../../../eXpenses.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eXpenses-ipa
+          path: ios/eXpenses.ipa
+      - name: Izdanje „najnovije“ (za preuzimanje na telefon)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete najnovije --yes --cleanup-tag || true
+          gh release create najnovije ios/eXpenses.ipa --title "eXpenses za iPhone (najnovije)" --notes "Napravljeno iz ${{ github.sha }}" --prerelease
