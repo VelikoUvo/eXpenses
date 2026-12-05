@@ -10,7 +10,7 @@
 
 ## Pravljenje
 Na Linuxu se iPhone aplikacija ne može napraviti (treba Xcode na Mac-u). Zato:
-- kod je u **privatnom** repozitorijumu `github.com/VelikoUvo/expenses-iphone` (samo `ios/`,
+- kod je u **javnom** repozitorijumu `github.com/VelikoUvo/expenses-iphone` (samo `ios/`,
   `android/assets/www/`, `.github/` — vidi `.gitignore`; ključevi, lozinke i bekap nikad ne idu tamo),
 - posle svakog `git push` GitHub (`.github/workflows/ios.yml`) na svom Mac-u napravi `eXpenses.ipa`
   (nepotpisan) i stavi ga u izdanje **„najnovije“** (Releases).
@@ -18,14 +18,14 @@ Na Linuxu se iPhone aplikacija ne može napraviti (treba Xcode na Mac-u). Zato:
   ```bash
   git add -A && git commit -m "opis" && git push
   ```
-- Besplatno: oko 200 Mac minuta mesečno (≈ 30 pravljenja) za privatni repozitorijum.
+- Javni repozitorijum: pravljenje je besplatno i neograničeno; .ipa može da skine svako (u njoj nema podataka).
 
 ## Instaliranje na iPhone (SideStore, besplatan Apple ID)
 SideStore potpisuje aplikaciju tvojim Apple ID-jem direktno na telefonu. Tačne korake i alate za prvo
 podešavanje vidi na **docs.sidestore.io** (menjaju se sa verzijama iOS-a). Ukratko:
 1. Jednom, sa računarom (radi i sa Linuxa): instaliraš SideStore na iPhone i napraviš „pairing“ fajl.
 2. Na iPhone-u: Podešavanja → Privatnost i bezbednost → **Developer Mode** uključi (traži restart).
-3. Preuzmi `eXpenses.ipa` iz izdanja „najnovije“ (GitHub u Safariju, prijavljen) → Podeli → SideStore,
+3. Preuzmi `eXpenses.ipa` iz izdanja „najnovije“ (link: github.com/VelikoUvo/expenses-iphone/releases/download/najnovije/eXpenses.ipa) → Podeli → SideStore,
    ili u SideStore-u: My Apps → „+“ → izaberi fajl.
 4. **Potpis važi 7 dana.** SideStore ga obnavlja sam (uz svoj VPN dodatak); ako zaboraviš, aplikacija se ne
    otvara dok ne klikneš „Refresh“ u SideStore-u — podaci ostaju.
