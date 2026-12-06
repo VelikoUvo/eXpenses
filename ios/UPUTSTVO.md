@@ -10,8 +10,8 @@
 
 ## Pravljenje
 Na Linuxu može sa xtool-om (vidi dole), a GitHub je pravi i na svom Mac-u (Xcode):
-- kod je u **javnom** repozitorijumu `github.com/VelikoUvo/expenses-iphone` (samo `ios/`,
-  `android/assets/www/`, `.github/` — vidi `.gitignore`; ključevi, lozinke i bekap nikad ne idu tamo),
+- kod je u **javnom** repozitorijumu `github.com/VelikoUvo/expenses-iphone` (ceo projekat:
+  Android, web i iPhone — vidi `.gitignore`; ključevi, lozinke i bekap nikad ne idu tamo),
 - posle svakog `git push` GitHub (`.github/workflows/ios.yml`) na svom Mac-u napravi `eXpenses.ipa`
   (nepotpisan) i stavi ga u izdanje **„najnovije“** (Releases).
 - Nova verzija: podigni `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` u `ios/project.yml`, pa
