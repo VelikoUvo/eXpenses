@@ -4,8 +4,8 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key><string>eXpenses</string>
-	<key>CFBundleShortVersionString</key><string>5.48</string>
-	<key>CFBundleVersion</key><string>86</string>
+	<key>CFBundleShortVersionString</key><string>5.49</string>
+	<key>CFBundleVersion</key><string>87</string>
 	<key>LSRequiresIPhoneOS</key><true/>
 	<key>UILaunchScreen</key><dict/>
 	<key>UIRequiresFullScreen</key><true/>
