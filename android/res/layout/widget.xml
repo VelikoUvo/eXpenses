@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget na početnom ekranu: ceo sadržaj je jedna slika (Widget.draw) – kategorije, procenti i linije toka meseca, bez iznosa -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:padding="16dp" android:textColor="#9AA0AA" android:textSize="14sp"
+        android:text="eXpenses"/>
+    <ImageView android:id="@+id/w_img" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" android:visibility="gone"/>
+</FrameLayout>

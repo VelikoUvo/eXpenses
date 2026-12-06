@@ -1,0 +1,17 @@
+[Unit]
+Description=eXpenses – web pregled fiskalnih računa (port 8765 na svim adresama)
+After=network.target
+
+[Service]
+WorkingDirectory=%h/projekti/fiskalni_racuni/web
+# Lozinka za pristup (server sluša na svim adresama); posle izmene: systemctl --user daemon-reload && systemctl --user restart troskovi
+Environment=FR_PASSWORD=PROMENI-ME
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/projekti/fiskalni_racuni/web/venv/bin/python troskovi.py --backup %h/bekap/fiskalni-racuni-bekap.json --port 8765
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

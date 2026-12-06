@@ -1,0 +1,1 @@
+# Nema spoljnih zavisnosti - samo standardna Python biblioteka.

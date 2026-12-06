@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>eXpenses</title>
+<meta name="color-scheme" content="light dark">
+<script>/* tema odmah, pre crtanja – inače stranica prvo bljesne belo (isto pravilo kao applyTheme u app.js) */
+(function () { try {
+  var t = (JSON.parse(localStorage.getItem('settings') || '{}') || {}).theme || 'system';
+  var sys = window.Android && Android.isSystemDark ? Android.isSystemDark() : matchMedia('(prefers-color-scheme: dark)').matches;
+  if (t === 'dark' || (t === 'system' && sys)) document.documentElement.classList.add('dark');
+} catch (e) { } })();
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="web.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%232b3bd3%22/%3E%3Cpath d=%22M7 4h10v16l-2-1-1.7 1-1.6-1-1.7 1-1.7-1L7 20z%22 fill=%22white%22/%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ============ LISTA ============ -->
+<section id="v-list" class="view active">
+  <header class="home-head"><h1>eXpenses</h1></header>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="🔎 Traži: artikal, prodavnica, iznos, komentar…" autocomplete="off">
+  </div>
+
+  <div id="list" class="list"></div>
+
+  <div id="empty" class="empty hidden">
+    <p class="big">Još nema računa</p>
+    <p>Pritisni <b>Skeniraj</b> i usmeri kameru na QR kod sa fiskalnog računa.</p>
+  </div>
+
+
+</section>
+
+<!-- ============ SKENER ============ -->
+<section id="v-scan" class="view dark">
+  <video id="video" playsinline muted></video>
+  <div class="scan-frame"><div class="scan-line"></div></div>
+  <p class="scan-hint" id="scan-hint">Usmeri kameru na QR kod računa</p>
+  <div class="scan-top">
+    <button class="icon-btn light" id="btn-scan-close" aria-label="Zatvori">
+      <svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z"/></svg>
+    </button>
+    <button class="icon-btn light hidden" id="btn-cam" aria-label="Promeni kameru">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6l1.8 2H20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.2L9 3Zm3 4.5A5.5 5.5 0 0 0 6.6 12H5l2.5 3 2.5-3H8.6a3.5 3.5 0 0 1 5.9-2.2l1.4-1.4A5.5 5.5 0 0 0 12 7.5Zm4.5 1.5L14 12h1.4a3.5 3.5 0 0 1-5.9 2.2l-1.4 1.4A5.5 5.5 0 0 0 17.4 12H19l-2.5-3Z"/></svg>
+    </button>
+    <button class="icon-btn light hidden" id="btn-torch" aria-label="Svetlo">
+      <svg viewBox="0 0 24 24"><path d="M7 2h10v4l-3 4v12h-4V10L7 6V2Zm2 2v1.3l3 4 3-4V4H9Z"/></svg>
+    </button>
+  </div>
+  <div class="scan-bottom">
+    <input type="range" id="zoom" class="hidden" min="1" max="4" step="0.1" value="1">
+    <div class="row">
+      <label class="pill accent">Fotografiši<input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
+      <label class="pill">Iz slike<input type="file" id="file" accept="image/*" hidden></label>
+      <button class="pill accent" id="btn-nopurs">QR nečitljiv — unesi podatke</button>
+      <button class="pill" id="btn-manual">Unesi link</button>
+      <button class="pill" id="btn-foreign">Ručni unos (inostranstvo)</button>
+      <button class="pill" id="btn-expense">Trošak bez računa</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RAČUN ============ -->
+<section id="v-receipt" class="view">
+  <header class="bar">
+    <button class="icon-btn" id="btn-back" aria-label="Nazad">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2Z"/></svg>
+    </button>
+    <h1 id="r-title">Račun</h1>
+  </header>
+  <div class="receipt-wrap">
+    <div id="r-status" class="status hidden"></div>
+    <div id="r-extras" class="r-extras"></div>
+    <div class="paper" id="paper"></div>
+  </div>
+  <nav class="actions">
+    <button id="a-purs"><svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H5v12h12v-6h2v8H3V5h2Z"/></svg>PURS</button>
+    <button id="a-share"><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.2 1l-7-4a3 3 0 0 0 0-2l7-4A3 3 0 1 0 15 5l-7 4a3 3 0 1 0 0 6l7 4A3 3 0 1 0 18 16Z"/></svg>Podeli</button>
+    <button id="a-print"><svg viewBox="0 0 24 24"><path d="M6 2h12v5h1a3 3 0 0 1 3 3v7h-4v5H6v-5H2v-7a3 3 0 0 1 3-3h1V2Zm2 2v3h8V4H8Zm0 11v5h8v-5H8Zm10-5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>PDF/štampa</button>
+    <button id="a-refresh"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4l-2.3 2.3Z"/></svg>Osveži</button>
+    <button id="a-delete" class="danger"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 1h4v2H4V4h4l1-1Zm-3 5h12l-1 13H7L6 8Z"/></svg>Obriši</button>
+  </nav>
+</section>
+
+<!-- ============ ANALIZA ============ -->
+<section id="v-analysis" class="view">
+  <header class="bar">
+    <button class="icon-btn" id="btn-back3" aria-label="Nazad">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2Z"/></svg>
+    </button>
+    <h1>Analiza troškova</h1>
+  </header>
+  <div class="analysis" id="an-body"></div>
+</section>
+
+<!-- ============ UŠTEĐEVINA ============ -->
+<section id="v-savings" class="view">
+  <header class="bar"><h1>Ušteđevina</h1></header>
+  <div class="analysis" id="sv-body"></div>
+</section>
+
+<!-- ============ PODEŠAVANJA / BEKAP ============ -->
+<section id="v-settings" class="view">
+  <header class="bar">
+    <button class="icon-btn" id="btn-back2" aria-label="Nazad">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2Z"/></svg>
+    </button>
+    <h1>Bekap i podešavanja</h1>
+  </header>
+  <div class="settings">
+    <div class="card">
+      <h2>Automatski bekap na Google Drive</h2>
+      <p class="muted" id="backup-info"></p>
+      <label class="fld">Ime fajla<input id="b-name" value="fiskalni-racuni-bekap.json" autocomplete="off"></label>
+      <button class="btn primary" id="b-loc">Izaberi lokaciju na Google Drive-u…</button>
+      <p class="hint">U biraču fajlova otvori meni levo (☰), izaberi <b>Drive</b> i folder, pa <b>Sačuvaj</b>. Posle toga se bekap sam ažurira posle svakog novog računa — uvek u isti fajl.</p>
+      <button class="btn" id="b-now">Bekapuj sada</button>
+    </div>
+    <div class="card">
+      <h2>Bekap na Linux server (SFTP)</h2>
+      <p class="muted" id="sftp-info"></p>
+      <label class="switch"><input type="checkbox" id="sf-on"><span>Pravi bekap i na server</span></label>
+      <div id="sf-form">
+        <div class="fld-row">
+          <label class="fld" style="flex:3">Adresa servera<input id="sf-host" placeholder="192.168.1.20 ili ime" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+          <label class="fld" style="flex:1">Port<input id="sf-port" inputmode="numeric" value="22"></label>
+        </div>
+        <label class="fld">Korisničko ime<input id="sf-user" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+        <div class="seg"><button id="sf-auth-pw" class="on">Lozinka</button><button id="sf-auth-key">SSH ključ</button></div>
+        <label class="fld" id="sf-pw-wrap">Lozinka<input id="sf-pw" type="password" autocomplete="off"></label>
+        <div id="sf-key-wrap" class="hidden">
+          <p class="hint">Aplikacija pravi svoj ključ. Javni ključ dodaj na serveru u <code>~/.ssh/authorized_keys</code>.</p>
+          <pre class="pubkey" id="sf-pub"></pre>
+          <div class="btn-row"><button class="btn" id="sf-genkey">Napravi ključ</button><button class="btn" id="sf-copy">Kopiraj komandu</button><button class="btn" id="sf-sendkey">Pošalji…</button></div>
+        </div>
+        <label class="fld">Putanja fajla na serveru<input id="sf-path" placeholder="bekap/fiskalni-racuni-bekap.json" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+        <p class="hint">Putanja bez „/” na početku je u tvom home folderu. Folder se napravi ako ne postoji.</p>
+        <button class="btn primary" id="sf-save">Sačuvaj i probaj</button>
+        <div class="btn-row" style="margin-top:8px"><button class="btn" id="sf-now">Bekapuj sada</button><button class="btn" id="sf-restore">Vrati sa servera…</button></div>
+        <button class="linkbtn" id="sf-forget">Zaboravi ključ servera</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Vraćanje</h2>
+      <button class="btn" id="b-import">Vrati iz bekapa…</button>
+      <p class="hint">Izaberi ranije sačuvan <code>.json</code> bekap (npr. sa Google Drive-a). Postojeći računi ostaju, novi se dodaju.</p>
+    </div>
+    <div class="card">
+      <h2>Ponavljajući troškovi</h2>
+      <div id="rec-list" class="rec-list"></div>
+      <button class="btn primary hidden" id="rec-add">+ Novi ponavljajući trošak</button>
+    </div>
+    <div class="card">
+      <h2>Kategorije potrošnje</h2>
+      <p class="hint">Broj desno = koliko računa je u kategoriji. Brisanjem kategorije računi ostaju, samo postaju nerazvrstani. Budžeti ovde su podrazumevana raspodela za svaki novi mesec; plan pojedinačnog meseca menjaš u „Planu meseca“.</p>
+      <div id="cat-list" class="cat-list"></div>
+      <div id="cat-bsum"></div>
+      <div class="newcat"><input id="cat-new" placeholder="Nova kategorija…" maxlength="40"><button class="btn primary" id="cat-add">Dodaj</button></div>
+    </div>
+    <div class="card web-keep" id="web-card">
+      <h2>Web pregled</h2>
+      <p class="muted" id="web-card-text"></p>
+    </div>
+    <div class="card web-keep">
+      <h2>Prikaz</h2>
+      <div class="fld">Tema</div>
+      <div class="seg" id="theme-seg"><button data-th="light">☀️ Svetla</button><button data-th="dark">🌙 Tamna</button><button data-th="system">⚙️ Kao sistem</button></div>
+      <label class="switch"><input type="checkbox" id="s-latin"><span>Nazive prodavnica prikazuj latinicom</span></label>
+    </div>
+    <div class="card web-keep">
+      <h2>Izvoz u Excel</h2>
+      <p class="hint">Svi računi i sve stavke sa računa u jednom <b>.xlsx</b> fajlu (dva lista, sa filterima).</p>
+      <button class="btn" id="x-xlsx">Izvezi u Excel</button>
+    </div>
+    <div class="card">
+      <h2>O aplikaciji</h2>
+      <p class="muted">Aplikacija čuva samo link iz QR koda i tekst računa (žurnal) sa sajta Poreske uprave — bez slika. Izgled računa i QR kod se iscrtavaju iz sačuvanog teksta. Svi podaci su samo na ovom telefonu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIJALOG ============ -->
+<div id="dlg" class="dlg hidden">
+  <div class="dlg-box">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-text"></p>
+    <textarea id="dlg-input" class="hidden" rows="4" placeholder="https://suf.purs.gov.rs/v/?vl=…"></textarea>
+    <div class="dlg-btns">
+      <button id="dlg-cancel">Otkaži</button>
+      <button id="dlg-ok" class="primary">U redu</button>
+    </div>
+  </div>
+</div>
+
+<nav id="tabbar" class="tabbar">
+  <button id="tab-list" class="on"><svg viewBox="0 0 24 24"><path d="M6 2h12v19l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3L6 21V2Zm2 2v13.3l.1-.1 2 1.3 1.9-1.3 2 1.3 1.9-1.3.1.1V4H8Zm2 3h4v2h-4V7Zm0 4h4v2h-4v-2Z"/></svg><span>Računi</span></button>
+  <button id="btn-analysis"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z"/></svg><span>Analiza</span></button>
+  <button id="btn-scan" class="tab-scan" aria-label="Skeniraj"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3Zm2 2v3h3V5H5Zm9-2h7v7h-7V3Zm2 2v3h3V5h-3ZM3 14h7v7H3v-7Zm2 2v3h3v-3H5Zm9-2h2v2h-2v-2Zm2 2h2v2h-2v-2Zm2-2h3v2h-3v-2Zm-4 4h2v3h-2v-3Zm4 0h3v3h-2v-1h-1v-2Z"/></svg></button>
+  <button id="tab-savings"><svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 8 2.2 8 5v8c0 2.8-3.6 5-8 5s-8-2.2-8-5V8c0-2.8 3.6-5 8-5Zm6 9.7c-1.4 1-3.6 1.6-6 1.6s-4.6-.6-6-1.6V16c0 1.3 2.6 3 6 3s6-1.7 6-3v-3.3ZM12 5C8.6 5 6 6.7 6 8s2.6 3 6 3 6-1.7 6-3-2.6-3-6-3Z"/></svg><span>Ušteđevina</span></button>
+  <button id="btn-settings"><svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Zm7.4-2.5.1-1-.1-1 2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.5L4.6 11l-.1 1 .1 1-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.1-1.6Z"/></svg><span>Podešavanja</span></button>
+</nav>
+
+<div id="sheet" class="sheet hidden"><div class="sheet-box" id="sheet-body"></div></div>
+
+<div id="toast" class="toast"></div>
+
+<!--BACKUP-->
+<script src="web.js"></script>
+<script src="jsQR.js"></script>
+<script src="zxing-reader.js"></script>
+<script src="decoder.js"></script>
+<script src="qrcode.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n-en.js"></script>
+<script src="i18n-sq.js"></script>
+<script src="budget.js"></script>
+<script src="trips.js"></script>
+<script src="garancije.js"></script>
+<script src="plan.js"></script>
+<script src="food.js"></script>
+<script src="recurring.js"></script>
+<script src="items.js"></script>
+<script src="xlsx.js"></script>
+<script src="foreign.js"></script>
+<script src="zemlja.js"></script>
+<script src="app.js"></script>
+<script src="web-after.js"></script>
+</body>
+</html>

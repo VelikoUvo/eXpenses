@@ -6,8 +6,8 @@ options:
     iOS: "15.0"
 settings:
   base:
-    MARKETING_VERSION: "5.48"
-    CURRENT_PROJECT_VERSION: "86"
+    MARKETING_VERSION: "5.49"
+    CURRENT_PROJECT_VERSION: "87"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
 targets:

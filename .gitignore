@@ -1,16 +1,42 @@
-# U git (i na GitHub) ide SAMO kod potreban za iPhone verziju:
-#   ios/, android/assets/www/ (zajednički interfejs), .github/
-# Sve ostalo (ključevi za potpisivanje, lozinke, bekap, APK/AAB, web server…) ostaje samo na ovom računaru.
+# Javni repozitorijum: ulazi SAMO ono što je potrebno da se aplikacija napravi (bela lista).
+# Nikad u git: ključevi (*.jks), lozinke (android/potpis.env, POTPISIVANJE.txt), bekap, APK/AAB,
+# materijal za Google Play, web/venv, systemd servis (lozinka), arhiva za-android/.
 /*
 !/.gitignore
+!/README.md
 !/.github/
 !/ios/
+!/web/
 !/android/
+
 /android/*
+!/android/AndroidManifest.xml
+!/android/build.sh
+!/android/build-aab.sh
 !/android/assets/
+!/android/res/
+!/android/src/
+!/android/libs/
+
+/web/*
+!/web/troskovi.py
+!/web/pokreni.sh
+!/web/requirements.txt
+!/web/UPUTSTVO.md
+!/web/www/
+!/web/troskovi.service.primer
+
 /ios/build/
 /ios/*.xcodeproj/
 /ios/*.ipa
 /ios/xtool/
 /ios/.bsp/
 /ios/.build/
+
+# za svaki slučaj, bilo gde
+*.jks
+*.keystore
+*.env
+*.apk
+*.aab
+*bekap*.json

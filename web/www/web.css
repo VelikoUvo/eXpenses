@@ -1,0 +1,18 @@
+/* web: preko cele širine ekrana, bez delova koji rade samo na telefonu */
+html.web body { background: var(--bg); }
+html.web .tab-scan, html.web #btn-odvoji, html.web #sv-add, html.web #sv-take, html.web #x-split, html.web #a-delete, html.web #a-refresh,
+html.web #fp-edit, html.web .settings .card:not(.web-keep), html.web #empty p:last-child { display: none !important; }
+html.web .tabbar { grid-template-columns: repeat(4, 1fr); }
+html.web .chip, html.web .sv-row, html.web .cat-row { cursor: default; }
+html.web .item, html.web .sel-row { cursor: pointer; }
+.web-info { font-size: 13px; color: var(--muted); margin: 6px 20px 0; }
+.web-info b { color: var(--ink); }
+/* grafici su crtani za širinu telefona (340 jedinica) i rastežu se sa stranicom: na širokom ekranu
+   ograniči širinu i smanji slova, da oznake osa ne budu ogromne */
+@media (min-width: 700px) {
+  html.web .trend { max-width: 620px; margin-left: auto; margin-right: auto; }
+  html.web .trend .ax { font-size: 6.5px; }
+  /* grafik cene artikla (items.js) ima preserveAspectRatio="none": drži razmeru 320×130 da se ne razvuče */
+  html.web .it-chart { width: 100%; max-width: 560px; height: auto; aspect-ratio: 320 / 130; margin: 0 auto; }
+}
+html.web .empty-arrow, html.web details.adv { display: none !important; }

@@ -403,6 +403,11 @@ html.dark .card { border-color: var(--line); }
 .card h2 { font-size: 17px; font-weight: 700; font-stretch: 110%; }
 .btn { border-radius: 12px; background: var(--green-soft); color: var(--brand); }
 html.dark .btn { color: var(--green); }
+/* tamna tema: sporedna dugmad (Bekapuj sada, Izvezi u Excel…) samo sa ivicom, kao .chip.ghost —
+   puna tamnoplava podloga se nije slagala sa karticom i glavnim dugmetom */
+html.dark .btn:not(.primary):not(.danger) { background: transparent; color: var(--green);
+  border: 1.5px solid color-mix(in srgb, var(--green-2) 55%, transparent); }
+html.dark .btn:not(.primary):not(.danger):active { background: var(--green-soft); }
 .btn.primary { background: var(--brand); color: #fff; }
 .chip { background: var(--card); }
 .chip.ghost { color: var(--brand); border-color: var(--brand); }
