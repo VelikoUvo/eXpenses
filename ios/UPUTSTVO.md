@@ -10,7 +10,7 @@
 
 ## Pravljenje
 Na Linuxu može sa xtool-om (vidi dole), a GitHub je pravi i na svom Mac-u (Xcode):
-- kod je u **javnom** repozitorijumu `github.com/VelikoUvo/expenses-iphone` (ceo projekat:
+- kod je u **javnom** repozitorijumu `github.com/VelikoUvo/eXpenses` (ceo projekat:
   Android, web i iPhone — vidi `.gitignore`; ključevi, lozinke i bekap nikad ne idu tamo),
 - posle svakog `git push` GitHub (`.github/workflows/ios.yml`) na svom Mac-u napravi `eXpenses.ipa`
   (nepotpisan) i stavi ga u izdanje **„najnovije“** (Releases).
@@ -35,7 +35,7 @@ SideStore potpisuje aplikaciju tvojim Apple ID-jem direktno na telefonu. Tačne 
 podešavanje vidi na **docs.sidestore.io** (menjaju se sa verzijama iOS-a). Ukratko:
 1. Jednom, sa računarom (radi i sa Linuxa): instaliraš SideStore na iPhone i napraviš „pairing“ fajl.
 2. Na iPhone-u: Podešavanja → Privatnost i bezbednost → **Developer Mode** uključi (traži restart).
-3. Preuzmi `eXpenses.ipa` iz izdanja „najnovije“ (link: github.com/VelikoUvo/expenses-iphone/releases/download/najnovije/eXpenses.ipa) → Podeli → SideStore,
+3. Preuzmi `eXpenses.ipa` iz izdanja „najnovije“ (link: github.com/VelikoUvo/eXpenses/releases/download/najnovije/eXpenses.ipa) → Podeli → SideStore,
    ili u SideStore-u: My Apps → „+“ → izaberi fajl.
 4. **Potpis važi 7 dana.** SideStore ga obnavlja sam (uz svoj VPN dodatak); ako zaboraviš, aplikacija se ne
    otvara dok ne klikneš „Refresh“ u SideStore-u — podaci ostaju.
