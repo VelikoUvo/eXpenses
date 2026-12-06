@@ -9,7 +9,7 @@
 - `ios/ios-web/ios.css` sakriva ono što na iPhone-u još ne radi (SFTP).
 
 ## Pravljenje
-Na Linuxu se iPhone aplikacija ne može napraviti (treba Xcode na Mac-u). Zato:
+Na Linuxu može sa xtool-om (vidi dole), a GitHub je pravi i na svom Mac-u (Xcode):
 - kod je u **javnom** repozitorijumu `github.com/VelikoUvo/expenses-iphone` (samo `ios/`,
   `android/assets/www/`, `.github/` — vidi `.gitignore`; ključevi, lozinke i bekap nikad ne idu tamo),
 - posle svakog `git push` GitHub (`.github/workflows/ios.yml`) na svom Mac-u napravi `eXpenses.ipa`
@@ -19,6 +19,16 @@ Na Linuxu se iPhone aplikacija ne može napraviti (treba Xcode na Mac-u). Zato:
   git add -A && git commit -m "opis" && git push
   ```
 - Javni repozitorijum: pravljenje je besplatno i neograničeno; .ipa može da skine svako (u njoj nema podataka).
+
+### Pravljenje na Linuxu (xtool)
+`Package.swift` + `xtool.yml` + `xtool-Info.plist` (verzije u njemu drži usklađene sa `project.yml`):
+```bash
+cd ios && source ~/.local/share/swiftly/env.sh && xtool dev build -c release
+```
+Rezultat: `ios/xtool/eXpenses.app`. Za `.ipa` (`--ipa`) treba `zip`.
+`xtool dev` (instaliranje) sa besplatnim Apple ID-jem pada („maximum number of registered iPhone devices“),
+zato se `.ipa` instalira **iloader**-om (iloader.app): telefon kablom, prijava Apple ID-jem, izaberi svoj `.ipa`.
+Potpis važi 7 dana — posle toga ponovo isto, podaci ostaju.
 
 ## Instaliranje na iPhone (SideStore, besplatan Apple ID)
 SideStore potpisuje aplikaciju tvojim Apple ID-jem direktno na telefonu. Tačne korake i alate za prvo

@@ -11,3 +11,6 @@
 /ios/build/
 /ios/*.xcodeproj/
 /ios/*.ipa
+/ios/xtool/
+/ios/.bsp/
+/ios/.build/

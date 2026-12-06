@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Isto kao "info.properties" u project.yml (ručno prepisano; verzije drži usklađene) -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key><string>eXpenses</string>
+	<key>CFBundleShortVersionString</key><string>5.48</string>
+	<key>CFBundleVersion</key><string>86</string>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<key>UILaunchScreen</key><dict/>
+	<key>UIRequiresFullScreen</key><true/>
+	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+	<key>UIDeviceFamily</key><array><integer>1</integer></array>
+	<key>UIViewControllerBasedStatusBarAppearance</key><true/>
+	<key>NSCameraUsageDescription</key><string>Kamera služi samo za skeniranje QR koda sa računa. Slike se ne čuvaju i ne šalju.</string>
+	<key>NSPhotoLibraryUsageDescription</key><string>Izbor slike računa da se pročita QR kod.</string>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict>
+</plist>

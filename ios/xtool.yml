@@ -1,0 +1,8 @@
+version: 1
+bundleID: rs.fiskal.racuni
+product: eXpenses
+infoPath: xtool-Info.plist
+iconPath: App/Assets.xcassets/AppIcon.appiconset/ikonica-1024.png
+resources:
+  - ios-web
+  - ../android/assets/www
