@@ -386,7 +386,14 @@ const rowName = r => toLatin(r.m.shop || r.m.company || (r.m.pending ? 'Račun (
 let listCat = null;   // izabrani čip kategorije (null = sve, '' = bez kategorije)
 const DANI = ['Nedelja', 'Ponedeljak', 'Utorak', 'Sreda', 'Četvrtak', 'Petak', 'Subota'];
 const CAT_IC = { namirnice: '🛒', restorani: '🍽️', gorivo: '⛽', kuca: '🏠', higijena: '🧴', zdravlje: '💊', odeca: '👕', deca: '🎒', tehnika: '💻', slobodno: '⚽', ostalo: '📦', rezije: '💡' };
-const catIcon = id => CAT_IC[id] || esc((Budget.catName(id) || '?').trim().charAt(0).toUpperCase());
+// sopstvene kategorije: ikonica po imenu (bez obzira na ćirilicu/kvačice i jezik), inače prvo slovo
+const CAT_IC_IME = [[/^(poklon|gift|present|dhurat)/, '🎁']];
+const catIcon = id => {
+  if (CAT_IC[id]) return CAT_IC[id];
+  const ime = (Budget.catName(id) || '?').trim(), n = foodNorm(ime);
+  const f = CAT_IC_IME.find(([re]) => re.test(n));
+  return f ? f[1] : esc(ime.charAt(0).toUpperCase());
+};
 
 function renderList() {
   PlanAuto.sync();   // plan = zbir budžeta kategorija dok nije upisan ručno
