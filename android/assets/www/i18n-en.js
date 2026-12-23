@@ -106,8 +106,8 @@ Object.assign(I18N.en, {
   'Slovenija': 'Slovenia', 'Austrija': 'Austria', 'Mađarska': 'Hungary', 'Rumunija': 'Romania', 'Severna Makedonija': 'North Macedonia', 'Bugarska': 'Bulgaria',
   'SAD (Amerika)': 'USA', 'Druga zemlja': 'Other country', 'Inostranstvo': 'Abroad',
   // skener
-  'Usmeri kameru na QR kod računa': 'Point the camera at the receipt QR code', 'Promeni kameru': 'Switch camera', 'Fotografiši': 'Take photo', 'Iz slike': 'From image',
-  'Unesi link': 'Enter link', 'Unesi link sa računa': 'Enter the link from the receipt', 'Kamera': 'Camera', 'Koristim makro kameru': 'Using the macro camera',
+  'Usmeri kameru na QR kod računa': 'Point the camera at the receipt QR code', 'Fotografiši': 'Take photo', 'Iz slike': 'From image',
+  'Unesi link': 'Enter link', 'Unesi link sa računa': 'Enter the link from the receipt', 'Kamera': 'Camera',
   'Kamera nije dostupna. Dozvoli pristup kameri ili koristi „Iz slike”.': 'Camera not available. Allow camera access or use „From image”.',
   'Ne čita? Probaj „Fotografiši” — koristi pravu kameru telefona i makro': 'Not reading? Try „Take photo” — it uses the phone camera and macro',
   'Tražim QR kod na slici…': 'Looking for a QR code in the image…', 'QR kod nije pročitan': 'QR code not read', 'Ne mogu da otvorim sliku': 'Cannot open the image',
