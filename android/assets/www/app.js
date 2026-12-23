@@ -791,40 +791,18 @@ const Scanner = {
     show('scan');
     $('#scan-hint').textContent = 'Usmeri kameru na QR kod računa';
     $('.scan-frame').classList.remove('hit');
-    const res = { width: { ideal: 1920 }, height: { ideal: 1080 } };
-    const open = id => navigator.mediaDevices.getUserMedia({ audio: false, video: id ? { ...res, deviceId: { exact: id } } : { ...res, facingMode: { ideal: 'environment' } } });
     try {
-      // uvek ista (makro) kamera: zapamćena po id-u, a ako se id promeni — po nazivu
-      let id = settings.camChecked ? settings.camId : '';   // posle nadogradnje jednom ponovo potraži makro
-      if (id) {
-        try { this.stream = await open(id); } catch (e) {
-          id = ''; settings.camChecked = false;
-          const byLabel = settings.camLabel && (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'videoinput' && d.label === settings.camLabel);
-          if (byLabel) { try { this.stream = await open(byLabel.deviceId); id = byLabel.deviceId; settings.camId = id; settings.camChecked = true; saveSettings(); } catch (e2) { } }
-        }
-      }
-      if (!this.stream) {
-        this.stream = await open('');   // prvo otvaranje: daje dozvolu i nazive kamera
-        if (!settings.camChecked) {
-          settings.camChecked = true; saveSettings();
-          const m = await this.findMacro();
-          if (m) {
-            this.stream.getTracks().forEach(t => t.stop()); this.stream = null;
-            try { this.stream = await open(m.deviceId); settings.camId = m.deviceId; settings.camLabel = m.label; saveSettings(); toast('Koristim makro kameru' + (m.label ? ` (${m.label})` : ''), 2500); }
-            catch (e) { this.stream = await open(''); }
-          }
-        }
-      }
+      this.stream = await this.openCamera();
     } catch (e) {
       $('#scan-hint').textContent = 'Kamera nije dostupna. Dozvoli pristup kameri ili koristi „Iz slike”.';
       return;
     }
     if (current !== 'scan') { this.stop(); return; }
     const v = $('#video'); v.srcObject = this.stream; await v.play().catch(() => { });
+    if (!this.stream) return;   // skener je u međuvremenu zatvoren
     this.track = this.stream.getVideoTracks()[0];
     const caps = this.track.getCapabilities ? this.track.getCapabilities() : {};
     try { if (caps.focusMode && caps.focusMode.includes('continuous')) await this.track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) { }
-    this.listCameras();
     $('#btn-torch').classList.toggle('hidden', !caps.torch);
     $('#btn-torch').classList.remove('on'); this.torch = false;
     const z = $('#zoom');
@@ -868,18 +846,39 @@ const Scanner = {
     if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
     $('#video').srcObject = null;
   },
-  // makro kamera: naziv sa „macro“, inače zadnja kamera bez autofokusa sa najmanjom rezolucijom (makro je obično 2 MP, fiksni fokus)
-  async findMacro() {
+  // Skenira se uvek makro kamerom, bez biranja. Nađe se jednom i zapamti (po id-u, a ako se id promeni — po nazivu).
+  // Telefon koji nema izdvojenu makro kameru koristi podrazumevanu zadnju.
+  async openCamera() {
+    const res = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    const open = id => navigator.mediaDevices.getUserMedia({ audio: false, video: id ? { ...res, deviceId: { exact: id } } : { ...res, facingMode: { ideal: 'environment' } } });
+    if (settings.camMacro) {
+      if (!settings.camId) return open('');
+      try { return await open(settings.camId); } catch (e) { }
+      const same = settings.camLabel && (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'videoinput' && d.label === settings.camLabel);
+      if (same) { try { const st = await open(same.deviceId); settings.camId = same.deviceId; saveSettings(); return st; } catch (e) { } }
+    }
+    const first = await open('');   // daje dozvolu i nazive kamera
+    const main = first.getVideoTracks()[0].getSettings().deviceId;
+    first.getTracks().forEach(t => t.stop());   // mnogi telefoni ne daju dve kamere istovremeno
+    const m = await this.findMacro(main);
+    let st = null;
+    if (m) { try { st = await open(m.deviceId); } catch (e) { } }
+    if (st || !m) { settings.camMacro = true; settings.camId = m ? m.deviceId : ''; settings.camLabel = m ? m.label : ''; saveSettings(); }
+    return st || open('');
+  },
+  // makro kamera: naziv sa „macro“; zatim kamera koja je ranije izabrana umesto glavne;
+  // inače zadnja kamera bez autofokusa sa najmanjom rezolucijom (makro je obično 2 MP, fiksni fokus)
+  async findMacro(main) {
     try {
       const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && !/front|user|prednj/i.test(d.label));
       const named = all.find(d => /macro|makro/i.test(d.label)); if (named) return named;
-      if (all.length < 2) return null;
-      const cur = this.stream && this.stream.getVideoTracks()[0].getSettings().deviceId;
+      const chosen = settings.camId && settings.camId !== main && all.find(d => d.deviceId === settings.camId); if (chosen) return chosen;
       const cand = [];
       for (const d of all) {
-        let caps = null;
-        if (d.deviceId === cur) caps = this.stream.getVideoTracks()[0].getCapabilities();
-        else { let st = null; try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { deviceId: { exact: d.deviceId } } }); caps = st.getVideoTracks()[0].getCapabilities(); } catch (e) { } if (st) st.getTracks().forEach(t => t.stop()); }
+        if (d.deviceId === main) continue;
+        let caps = null, st = null;
+        try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { deviceId: { exact: d.deviceId } } }); caps = st.getVideoTracks()[0].getCapabilities(); } catch (e) { }
+        if (st) st.getTracks().forEach(t => t.stop());
         if (!caps) continue;
         const af = caps.focusMode && caps.focusMode.some(f => f === 'continuous' || f === 'single-shot');
         const w = caps.width && caps.width.max || 0;
@@ -888,25 +887,6 @@ const Scanner = {
       cand.sort((a, b) => a.w - b.w);
       return cand.length ? cand[0].d : null;
     } catch (e) { return null; }
-  },
-  // sve zadnje kamere (glavna, ultra-wide/makro, tele...) — dugme ih menja redom
-  async listCameras() {
-    try {
-      const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-      const back = all.filter(d => !/front|user|prednj/i.test(d.label));
-      this.cams = back.length ? back : all;
-    } catch (e) { this.cams = []; }
-    $('#btn-cam').classList.toggle('hidden', this.cams.length < 2);
-  },
-  async switchCamera() {
-    if (!this.cams || this.cams.length < 2) return;
-    const curId = this.track && this.track.getSettings ? this.track.getSettings().deviceId : settings.camId;
-    let i = this.cams.findIndex(c => c.deviceId === curId);
-    i = (i + 1) % this.cams.length;
-    settings.camId = this.cams[i].deviceId; settings.camLabel = this.cams[i].label || ''; settings.camChecked = true; saveSettings();
-    this.stop();
-    await this.start();
-    toast(`Kamera ${i + 1} od ${this.cams.length}` + (this.cams[i].label ? ` (${this.cams[i].label})` : '') + ' — od sada se uvek koristi ova', 3000);
   },
   async focus() {   // dodir na sliku = ponovo izoštri
     if (!this.track) return;
@@ -1040,7 +1020,6 @@ $('#btn-torch').onclick = () => Scanner.toggleTorch();
 $('#zoom').oninput = e => { try { Scanner.track.applyConstraints({ advanced: [{ zoom: +e.target.value }] }); } catch (x) { } };
 $('#file').onchange = e => { scanImageFile(e.target.files[0]); e.target.value = ''; };
 $('#photo').onchange = e => { scanImageFile(e.target.files[0]); e.target.value = ''; };
-$('#btn-cam').onclick = () => Scanner.switchCamera();
 $('#video').onclick = () => Scanner.focus();
 $('#btn-nopurs').onclick = () => { Scanner.stop(); show('list', false); renderList(); manualPurs(); };
 $('#btn-foreign').onclick = async () => {

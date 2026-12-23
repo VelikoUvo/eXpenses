@@ -87,7 +87,6 @@ svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
 .scan-hint { position: absolute; left: 0; right: 0; top: calc(44% + 36vmin + 18px); text-align: center; margin: 0;
   font-size: 15px; text-shadow: 0 1px 4px #000; padding: 0 20px; }
 .scan-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 10px; }
-.scan-top #btn-cam { margin-left: auto; }
 .pill.accent { background: #198754; }
 .scan-bottom .row { flex-wrap: wrap; justify-content: center; }
 .icon-btn.light { background: rgba(0,0,0,.45); color: #fff; }
